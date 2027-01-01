@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Plutonium installer (WiX Toolset; v4 authoring schema, built with WiX 7).
+  Plutonium installer (WiX Toolset; v4 authoring schema, built with WiX 6).
 
   Installs the self-contained publish output (built by CI into
   installer/publish/) to "Program Files\Plutonium", creates Start Menu and

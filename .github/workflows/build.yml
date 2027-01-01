@@ -101,7 +101,7 @@ jobs:
       - name: Install WiX Toolset
         shell: pwsh
         run: |
-          dotnet tool install --global wix --version 7.0.1 2>&1 |
+          dotnet tool install --global wix --version 6.0.2 2>&1 |
             ForEach-Object { Write-Host "::error::WIXTOOL:: $_" }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           wix extension add WixToolset.UI.wixext 2>&1 |
