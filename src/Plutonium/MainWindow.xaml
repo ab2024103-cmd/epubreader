@@ -31,6 +31,14 @@
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                 <StackPanel Orientation="Horizontal" Spacing="6">
 
+                    <Button x:Name="HomeButton" Click="HomeButton_Click"
+                            ToolTipService.ToolTip="Home screen with recent books">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE80F;" FontSize="14" />
+                            <TextBlock Text="Home" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
                     <Button x:Name="OpenButton" Click="OpenButton_Click"
                             ToolTipService.ToolTip="Open an EPUB (Ctrl+O)">
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -235,6 +243,14 @@
                             <TextBlock Text="Tip: drag &amp; drop an .epub file anywhere onto this window."
                                        Foreground="{StaticResource ThemeSecondaryBrush}" FontSize="12"
                                        HorizontalAlignment="Center" />
+                            <Border x:Name="WebView2WarningPanel" Visibility="Collapsed" Margin="0,6,0,0"
+                                    Background="{StaticResource ThemeSurfaceBrush}"
+                                    BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1"
+                                    CornerRadius="8" Padding="12">
+                                <TextBlock TextWrapping="Wrap" FontSize="13">
+                                    ⚠ The Microsoft Edge WebView2 runtime isn't installed on this PC, so book pages can't be displayed. Install the free Evergreen WebView2 Runtime from Microsoft, then restart Plutonium.
+                                </TextBlock>
+                            </Border>
                             <TextBlock Text="Recent books" FontSize="15" FontWeight="SemiBold" Margin="0,14,0,0" />
                             <StackPanel x:Name="RecentListPanel" Spacing="4" />
                         </StackPanel>

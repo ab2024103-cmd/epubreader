@@ -1,58 +1,139 @@
+using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
+using Plutonium.Core;
 
 namespace Plutonium;
 
+/// <summary>
+/// Application startup glue. Everything is wrapped in CrashLog stage
+/// markers + exception capture so that a failure to even open the window
+/// still produces a log (with a copyable error dialog) instead of a
+/// silent nothing-happens.
+/// </summary>
 public partial class App : Application
 {
     private Window? _window;
+    private bool _crashDialogRequested;
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int MessageBoxW(IntPtr hWnd, string text, string caption, uint type);
 
     public App()
     {
-        InitializeComponent();
+        CrashLog.BeginSession();
+        CrashLog.Mark("App constructor begin");
+
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            CrashLog.Exception("AppDomain.UnhandledException",
+                e.ExceptionObject as Exception
+                ?? new InvalidOperationException($"Non-Exception thrown: {e.ExceptionObject}"));
+
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            CrashLog.Exception("TaskScheduler.UnobservedTaskException", e.Exception);
+            e.SetObserved();
+        };
+
+        try
+        {
+            InitializeComponent();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Exception("App.InitializeComponent", ex);
+            ShowNativeFatal(ex);
+            throw;
+        }
+        CrashLog.Mark("App resources loaded");
+
         UnhandledException += OnUnhandledException;
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _window = new MainWindow();
-
-        // A file passed on the command line ("Open with Plutonium" /
-        // plutonium.exe book.epub) is picked up from the process arguments;
-        // the launch arguments string is a fallback for packaged-style launches.
-        string? initialPath = Environment.GetCommandLineArgs()
-            .FirstOrDefault(a => a.EndsWith(".epub", StringComparison.OrdinalIgnoreCase)
-                && !a.StartsWith('-') && File.Exists(a));
-        if (string.IsNullOrWhiteSpace(initialPath) && !string.IsNullOrWhiteSpace(args.Arguments))
+        CrashLog.Mark("OnLaunched begin");
+        try
         {
-            initialPath = args.Arguments.Trim().Trim('"');
-            if (!File.Exists(initialPath))
+            _window = new MainWindow();
+            CrashLog.Mark("MainWindow created");
+
+            // A file passed on the command line ("Open with Plutonium" /
+            // plutonium.exe book.epub) is picked up from the process arguments;
+            // the launch arguments string is a fallback for packaged-style launches.
+            string? initialPath = Environment.GetCommandLineArgs()
+                .FirstOrDefault(a => a.EndsWith(".epub", StringComparison.OrdinalIgnoreCase)
+                    && !a.StartsWith('-') && File.Exists(a));
+            if (string.IsNullOrWhiteSpace(initialPath) && !string.IsNullOrWhiteSpace(args.Arguments))
             {
-                initialPath = null;
+                initialPath = args.Arguments.Trim().Trim('"');
+                if (!File.Exists(initialPath))
+                {
+                    initialPath = null;
+                }
+            }
+
+            CrashLog.Mark("initial file: " + (initialPath ?? "(none - home screen)"));
+            if (_window is MainWindow main && !string.IsNullOrEmpty(initialPath))
+            {
+                main.QueueInitialFile(initialPath);
+            }
+
+            _window.Activate();
+            CrashLog.Mark("Window activated");
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Exception("OnLaunched", ex);
+            if (_window is MainWindow mainWindow)
+            {
+                _ = mainWindow.ShowCrashAsync("Plutonium failed to start properly", ex);
+            }
+            else
+            {
+                ShowNativeFatal(ex);
             }
         }
-
-        if (_window is MainWindow main && !string.IsNullOrEmpty(initialPath))
-        {
-            main.QueueInitialFile(initialPath);
-        }
-
-        _window.Activate();
     }
 
     private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
     {
+        CrashLog.Exception("Application.UnhandledException", e.Exception);
         e.Handled = true;
+
+        // Tell the user (with a copyable log) instead of silently carrying
+        // on in a possibly broken state.
+        if (!_crashDialogRequested && _window is MainWindow main)
+        {
+            _crashDialogRequested = true;
+            _ = main.ShowCrashAsync("Something went wrong", e.Exception);
+        }
+    }
+
+    /// <summary>
+    /// Last-resort error display that works before any WinUI window exists.
+    /// A Win32 message box is used; its text can be copied with Ctrl+C.
+    /// </summary>
+    private static void ShowNativeFatal(Exception ex)
+    {
         try
         {
-            string dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Plutonium");
-            Directory.CreateDirectory(dir);
-            File.AppendAllText(Path.Combine(dir, "crash.log"),
-                $"{DateTime.Now:O} {e.Exception}{Environment.NewLine}");
+            string details = CrashLog.Describe(ex);
+            if (details.Length > 3000)
+            {
+                details = details[..3000] + "\n...";
+            }
+            string text =
+                "Plutonium couldn't start.\n\n" +
+                $"{ex.GetType().Name}: {ex.Message}\n\n" +
+                "Full details were written to:\n" + CrashLog.CrashLogPath + "\n\n" +
+                "(Tip: with this message focused, press Ctrl+C to copy its text.)\n\n" +
+                details;
+            // MB_ICONERROR | MB_SETFOREGROUND
+            MessageBoxW(IntPtr.Zero, text, "Plutonium", 0x10 | 0x40000);
         }
         catch
         {
-            // Logging must never crash the handler.
+            // Nothing more we can do.
         }
     }
 }

@@ -8,6 +8,7 @@ using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using Windows.Storage.Streams;
+using Windows.System;
 using Windows.UI;
 using WinRT.Interop;
 
@@ -40,28 +41,50 @@ public sealed partial class MainWindow : Window
     private DispatcherTimer? _statTimer;
     private DispatcherTimer? _searchDebounce;
     private string _currentSegment = "toc";
+    private Exception? _initError;
+    private bool _previousCrashDialogShown;
 
     public MainWindow()
     {
         InitializeComponent();
+        CrashLog.Mark("MainWindow: XAML loaded");
 
         _storage = new StorageService();
-        _settings = _storage.LoadSettings();
-        _palette = ThemeCatalog.Get(_settings.Theme);
+        _settings = new AppSettings();
 
-        Title = "Plutonium — EPUB Reader";
-        ApplyTheme(_settings.Theme, reloadChapter: false);
-        ApplySidebarState();
-        ShowSegment("toc");
-        RefreshAllPanels();
+        try
+        {
+            _settings = _storage.LoadSettings();
+            _palette = ThemeCatalog.Get(_settings.Theme);
+
+            Title = "Plutonium — EPUB Reader";
+            ApplyTheme(_settings.Theme, reloadChapter: false);
+            ApplySidebarState();
+            ShowSegment("toc");
+            RefreshAllPanels();
+            RefreshHome();
+            UpdateStatusBar();
+            StartTimers();
+            CrashLog.Mark("MainWindow: initialised");
+        }
+        catch (Exception ex)
+        {
+            // Keep going: the window (home screen) must still appear so the
+            // user can open a book / see the error instead of nothing.
+            CrashLog.Exception("MainWindow.Init", ex);
+            _initError = ex;
+        }
+
         _ = LoadHomeLogoAsync();
-        RefreshHome();
-        UpdateStatusBar();
-        StartTimers();
 
         Activated += (_, e) => _isWindowActive =
             e.WindowActivationState != WindowActivationState.Deactivated;
-        Closed += (_, _) => SaveAll();
+        Closed += (_, _) =>
+        {
+            try { SaveAll(); }
+            catch (Exception ex) { CrashLog.Exception("SaveAll on close", ex); }
+            CrashLog.MarkCleanExit();
+        };
 
         RootGrid.KeyDown += RootGrid_KeyDown;
         RootGrid.AllowDrop = true;
@@ -70,17 +93,180 @@ public sealed partial class MainWindow : Window
 
         RootGrid.Loaded += async (_, _) =>
         {
-            if (!string.IsNullOrEmpty(_initialFile))
+            CrashLog.Mark("RootGrid.Loaded");
+            try
             {
-                string path = _initialFile;
-                _initialFile = null;
-                await OpenBookAsync(path);
+                CheckWebView2Runtime();
+
+                if (CrashLog.PreviousRunCrashed && !_previousCrashDialogShown)
+                {
+                    _previousCrashDialogShown = true;
+                    await ShowPreviousCrashAsync();
+                }
+
+                if (_initError is not null)
+                {
+                    Exception err = _initError;
+                    _initError = null;
+                    await ShowCrashAsync("Plutonium partially failed to start", err);
+                }
+
+                if (!string.IsNullOrEmpty(_initialFile))
+                {
+                    string path = _initialFile;
+                    _initialFile = null;
+                    await OpenBookAsync(path);
+                }
+                else
+                {
+                    // Launched from the app icon / Start menu (not via a
+                    // file): land on the home screen with recent books.
+                    ShowHome();
+                }
+            }
+            catch (Exception ex)
+            {
+                CrashLog.Exception("RootGrid.Loaded", ex);
+                await ShowCrashAsync("Something went wrong", ex);
             }
         };
     }
 
     /// <summary>Called from App when launched with an .epub file argument.</summary>
     public void QueueInitialFile(string path) => _initialFile = path;
+
+    // ------------------------------------------------------------ crash reports
+
+    /// <summary>Shows the crash dialog for an exception: what happened, where
+    /// the log is, and buttons to copy the details or open the log folder.</summary>
+    public async Task ShowCrashAsync(string title, Exception ex)
+    {
+        string details = CrashLog.Describe(ex)
+            + "\n\nLog file: " + CrashLog.CrashLogPath
+            + "\nStartup trace: " + CrashLog.StartupLogPath;
+        await ShowCrashDialogAsync(title,
+            "Plutonium hit an unexpected problem. Details were written to a log file; " +
+            "you can copy them below (for example to send to the developer). " +
+            "The app may still be usable.",
+            details);
+    }
+
+    /// <summary>Tells the user the previous session ended abnormally, if it did.</summary>
+    public async Task ShowPreviousCrashAsync()
+    {
+        string last = CrashLog.LastCrashText();
+        string message = string.IsNullOrEmpty(last)
+            ? "The previous Plutonium session ended unexpectedly — it may have " +
+              "crashed before it could log anything, or been closed by Windows. " +
+              "If Plutonium fails to start again, the startup trace in the log " +
+              "folder shows exactly how far it got."
+            : "The previous Plutonium session crashed. The last recorded crash is below.";
+        await ShowCrashDialogAsync("Plutonium didn't close cleanly last time", message, last);
+    }
+
+    private async Task ShowCrashDialogAsync(string title, string message, string details)
+    {
+        try
+        {
+            var copiedLabel = new TextBlock
+            {
+                Text = "Copied ✓",
+                Visibility = Visibility.Collapsed,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+
+            var copyButton = new Button { Content = "Copy crash details" };
+            copyButton.Click += (_, _) =>
+            {
+                try
+                {
+                    var package = new DataPackage();
+                    package.SetText(details);
+                    Clipboard.SetContent(package);
+                    copiedLabel.Visibility = Visibility.Visible;
+                }
+                catch
+                {
+                    // Clipboard can be unavailable (e.g. another app holds it); ignore.
+                }
+            };
+
+            var folderButton = new Button { Content = "Open log folder" };
+            folderButton.Click += async (_, _) =>
+            {
+                try
+                {
+                    var folder = await StorageFolder.GetFolderFromPathAsync(CrashLog.LogDirectory);
+                    await Launcher.LaunchFolderAsync(folder);
+                }
+                catch
+                {
+                    // Folder may not exist yet on a very first failure; ignore.
+                }
+            };
+
+            var buttonsRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            buttonsRow.Children.Add(copyButton);
+            buttonsRow.Children.Add(folderButton);
+            buttonsRow.Children.Add(copiedLabel);
+
+            var panel = new StackPanel { Spacing = 10 };
+            panel.Children.Add(new TextBlock
+            {
+                Text = message,
+                TextWrapping = TextWrapping.Wrap,
+                MaxWidth = 560,
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = details.Length > 1500 ? details[..1500] + "\n..." : details,
+                TextWrapping = TextWrapping.Wrap,
+                MaxWidth = 560,
+                FontSize = 12,
+                Opacity = 0.85,
+            });
+            panel.Children.Add(buttonsRow);
+
+            var dialog = new ContentDialog
+            {
+                Title = title,
+                Content = panel,
+                CloseButtonText = "Close",
+                XamlRoot = RootGrid.XamlRoot,
+            };
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Exception("ShowCrashDialog", ex);
+        }
+    }
+
+    /// <summary>
+    /// Pre-flight check: records whether the Evergreen WebView2 runtime is
+    /// present. On Windows 10 machines without it, book pages can't render —
+    /// warn on the home screen instead of failing mysteriously on open.
+    /// </summary>
+    private void CheckWebView2Runtime()
+    {
+        try
+        {
+            string version = Microsoft.Web.WebView2.Core.CoreWebView2Environment
+                .GetAvailableBrowserVersionString();
+            CrashLog.Mark("WebView2 runtime: " +
+                (string.IsNullOrEmpty(version) ? "(missing)" : version));
+            if (string.IsNullOrEmpty(version))
+            {
+                WebView2WarningPanel.Visibility = Visibility.Visible;
+            }
+        }
+        catch (Exception ex)
+        {
+            // Even a type-load failure here is useful diagnostic signal.
+            CrashLog.Exception("CheckWebView2Runtime", ex);
+            WebView2WarningPanel.Visibility = Visibility.Visible;
+        }
+    }
 
     // ------------------------------------------------------------------ theme
 
@@ -187,6 +373,8 @@ public sealed partial class MainWindow : Window
     private void TocButton_Click(object sender, RoutedEventArgs e) => ToggleSidebar();
 
     private void ThemeButton_Click(object sender, RoutedEventArgs e) => CycleTheme();
+
+    private void HomeButton_Click(object sender, RoutedEventArgs e) => ShowHome();
 
     private void BookmarkButton_Click(object sender, RoutedEventArgs e) => ToggleBookmark();
 

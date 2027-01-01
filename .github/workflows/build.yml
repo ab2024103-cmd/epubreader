@@ -79,6 +79,18 @@ jobs:
           -c Release -r win-x64 --self-contained true
           -o artifacts/publish/plutonium
 
+      - name: Verify native runtime files shipped
+        shell: pwsh
+        run: |
+          $dir = 'artifacts/publish/plutonium'
+          $required = @('Plutonium.exe', 'Microsoft.UI.Xaml.dll', 'WebView2Loader.dll')
+          $missing = @($required | Where-Object { -not (Test-Path (Join-Path $dir $_)) })
+          $vc = @('vcruntime140.dll', 'msvcp140.dll', 'concrt140.dll') |
+            Where-Object { Test-Path (Join-Path $dir $_) }
+          $dllCount = (Get-ChildItem $dir -Filter *.dll).Count
+          Write-Host "::notice::Publish folder has $dllCount dlls. Missing required: $($missing -join ', '). VC++ runtime shipped: $($vc -join ', ')"
+          if ($missing.Count -gt 0) { exit 1 }
+
       - name: Stage publish output for the installer
         shell: pwsh
         run: |

@@ -157,6 +157,7 @@ public sealed partial class MainWindow
         }
         catch (Exception ex)
         {
+            CrashLog.Exception("OpenBook", ex);
             await ShowMessageAsync("Couldn't open this EPUB",
                 "Something went wrong opening this book:\n" + ex.Message);
             return;
@@ -194,6 +195,7 @@ public sealed partial class MainWindow
         bool showCover = _settings.ShowCoverOnOpen && book.CoverImage is { Length: > 0 };
         await ActivateTabAsync(tab, showCover);
         RefreshHome();
+        CrashLog.Mark($"Opened book: {book.Title}");
     }
 
     private static void ExtractResources(BookTab tab)
@@ -484,6 +486,7 @@ ReaderWebView.Visibility = Visibility.Visible;
         }
         catch (System.Runtime.InteropServices.COMException ex)
         {
+            CrashLog.Exception("LoadChapter (WebView2)", ex);
             // EnsureCoreWebView2Async surfaces a missing WebView2 runtime as a
             // COMException in the Windows App SDK projection.
             await ShowMessageAsync("WebView2 runtime missing",
@@ -493,6 +496,7 @@ ReaderWebView.Visibility = Visibility.Visible;
         }
         catch (Exception ex)
         {
+            CrashLog.Exception("LoadChapter", ex);
             await ShowMessageAsync("Couldn't display this chapter", ex.Message);
         }
 
@@ -569,11 +573,14 @@ ReaderWebView.Visibility = Visibility.Visible;
 
     private async Task InitWebViewAsync()
     {
+        CrashLog.Mark("WebView2 init begin");
         string userDataFolder = Path.Combine(LocalDataDir, "WebView2");
         Directory.CreateDirectory(userDataFolder);
         var environment = await CoreWebView2Environment.CreateWithOptionsAsync(
             null, userDataFolder, new CoreWebView2EnvironmentOptions());
+        CrashLog.Mark("WebView2 environment created");
         await ReaderWebView.EnsureCoreWebView2Async(environment);
+        CrashLog.Mark("WebView2 ready");
 
         var core = ReaderWebView.CoreWebView2;
         if (core is null)
