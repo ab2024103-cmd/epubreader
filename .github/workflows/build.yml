@@ -99,25 +99,13 @@ jobs:
           Write-Host "Installer version: $v"
 
       - name: Install WiX Toolset
-        shell: pwsh
         run: |
-          dotnet tool install --global wix --version 6.0.2 2>&1 |
-            ForEach-Object { Write-Host "::error::WIXTOOL:: $_" }
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          wix extension add -g WixToolset.UI.wixext/6.0.2 2>&1 |
-            ForEach-Object { Write-Host "::error::WIXEXT:: $_" }
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet tool install --global wix --version 6.0.2
+          wix extension add -g WixToolset.UI.wixext/6.0.2
 
       - name: Build the .msi installer
         working-directory: installer
-        shell: pwsh
-        run: |
-          $output = wix build Plutonium.wxs -o ../artifacts/Plutonium-Setup.msi -ext WixToolset.UI.wixext 2>&1
-          $code = $LASTEXITCODE
-          $output | Tee-Object -FilePath ../wix.log
-          $output | Where-Object { $_ -match 'error|warning' } | Select-Object -First 20 |
-            ForEach-Object { Write-Host "::error::WIXBUILD:: $_" }
-          if ($code -ne 0) { exit $code }
+        run: wix build Plutonium.wxs -o ../artifacts/Plutonium-Setup.msi -ext WixToolset.UI.wixext
 
       - name: Zip the portable build
         shell: pwsh
