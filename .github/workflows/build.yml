@@ -26,7 +26,31 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Test the core library
-        run: dotnet test tests/Plutonium.Core.Tests/Plutonium.Core.Tests.csproj -c Release
+        run: >-
+          dotnet test tests/Plutonium.Core.Tests/Plutonium.Core.Tests.csproj -c Release
+          --logger "trx;LogFileName=results.trx"
+          --results-directory ${{ github.workspace }}/test-results
+
+      # Surface any test failure message as a workflow annotation
+      # (readable via the GitHub API without downloading the raw log).
+      - name: Report test failures
+        if: failure()
+        shell: pwsh
+        run: |
+          try {
+            $trxFile = Get-ChildItem test-results -Filter *.trx | Select-Object -First 1
+            if ($trxFile) {
+              [xml]$trx = Get-Content $trxFile.FullName
+              $ns = New-Object System.Xml.XmlNamespaceManager($trx.NameTable)
+              $ns.AddNamespace("t", "http://microsoft.com/schemas/VisualStudio/TeamTest/2010")
+              foreach ($result in $trx.SelectNodes("//t:UnitTestResult[@outcome='Failed']", $ns)) {
+                $msgNode = $result.SelectSingleNode("t:Output/t:ErrorInfo/t:Message", $ns)
+                $msg = if ($msgNode) { $msgNode.InnerText } else { "(no message)" }
+                $msg = $msg -replace "%", "%25" -replace "`r`n", "%0A" -replace "`n", "%0A" -replace ",", "%2C"
+                Write-Host "::error title=Test failed::$($result.testName) :: $msg"
+              }
+            }
+          } catch { Write-Host "diagnostic failed: $_" }
 
       - name: Build the app
         run: dotnet build src/Plutonium/Plutonium.csproj -c Release -r win-x64
