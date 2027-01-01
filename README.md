@@ -129,9 +129,9 @@ dotnet test tests\Plutonium.Core.Tests\Plutonium.Core.Tests.csproj
 # Publish the portable (self-contained) build
 dotnet publish src\Plutonium\Plutonium.csproj -c Release -r win-x64 --self-contained true -o artifacts\publish\plutonium
 
-# Build the .msi installer (WiX v4)
-dotnet tool install --global wix --version 4.0.5
-wix extension add WixToolset.UI.wixext --version 4.0.5
+# Build the .msi installer (WiX v7; authoring schema is the v4 wxs namespace)
+dotnet tool install --global wix --version 7.0.1
+wix extension add WixToolset.UI.wixext
 Copy-Item artifacts\publish\plutonium\* installer\publish\ -Recurse
 wix build installer\Plutonium.wxs -o artifacts\Plutonium-Setup.msi -ext WixToolset.UI.wixext
 ```

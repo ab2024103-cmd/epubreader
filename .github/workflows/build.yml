@@ -100,7 +100,7 @@ jobs:
 
       - name: Install WiX Toolset
         run: |
-          dotnet tool install --global wix --version 4.0.5
+          dotnet tool install --global wix --version 7.0.1
           wix extension add WixToolset.UI.wixext
 
       - name: Build the .msi installer
