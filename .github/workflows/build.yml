@@ -62,30 +62,26 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          Get-ChildItem src/Plutonium/obj -Recurse -Filter *.json -ErrorAction SilentlyContinue |
-            ForEach-Object { Write-Host "::error::OBJJSON:: $($_.FullName)" }
           $inJson = "src/Plutonium/obj/Release/net8.0-windows10.0.19041.0/win-x64/input.json"
           if (Test-Path $inJson) {
-            $raw = Get-Content $inJson -Raw
-            for ($i = 0; $i -lt $raw.Length; $i += 350) {
-              $len = [Math]::Min(350, $raw.Length - $i)
-              Write-Host "::error::INPUTJSON:: $($raw.Substring($i, $len))"
-            }
             $compiler = "$env:USERPROFILE\.nuget\packages\microsoft.windowsappsdk\1.6.250108002\tools\net6.0\..\net472\XamlCompiler.exe"
-            Write-Host "::error::Running XamlCompiler manually: $compiler"
             Push-Location src/Plutonium
             & $compiler "obj\Release\net8.0-windows10.0.19041.0\win-x64\input.json" "obj\Release\net8.0-windows10.0.19041.0\win-x64\manual-output.json" 2>&1 |
               ForEach-Object { Write-Host "::error::MANUAL:: $_" }
-            Write-Host "::error::XamlCompiler exit code: $LASTEXITCODE"
+            Write-Host "::error::MANUALEXIT::$LASTEXITCODE"
             Pop-Location
             $manOut = "src/Plutonium/obj/Release/net8.0-windows10.0.19041.0/win-x64/manual-output.json"
             if (Test-Path $manOut) {
-              $raw2 = Get-Content $manOut -Raw
-              for ($i = 0; $i -lt $raw2.Length; $i += 350) {
-                $len = [Math]::Min(350, $raw2.Length - $i)
+              $raw2 = (Get-Content $manOut -Raw) -replace "`r`n", " " -replace "`n", " "
+              for ($i = 0; $i -lt $raw2.Length; $i += 400) {
+                $len = [Math]::Min(400, $raw2.Length - $i)
                 Write-Host "::error::MANUALJSON:: $($raw2.Substring($i, $len))"
               }
+            } else {
+              Write-Host "::error::MANUALJSON:: (manual-output.json was not created)"
             }
+          } else {
+            Write-Host "::error::MANUAL:: input.json not found"
           }
 
       - name: Publish portable build (self-contained)
