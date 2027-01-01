@@ -104,7 +104,7 @@ jobs:
           dotnet tool install --global wix --version 6.0.2 2>&1 |
             ForEach-Object { Write-Host "::error::WIXTOOL:: $_" }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          wix extension add WixToolset.UI.wixext/6.0.2 2>&1 |
+          wix extension add -g WixToolset.UI.wixext/6.0.2 2>&1 |
             ForEach-Object { Write-Host "::error::WIXEXT:: $_" }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

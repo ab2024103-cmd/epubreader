@@ -131,7 +131,7 @@ dotnet publish src\Plutonium\Plutonium.csproj -c Release -r win-x64 --self-conta
 
 # Build the .msi installer (WiX 6; authoring schema is the v4 wxs namespace)
 dotnet tool install --global wix --version 6.0.2
-wix extension add WixToolset.UI.wixext/6.0.2
+wix extension add -g WixToolset.UI.wixext/6.0.2
 Copy-Item artifacts\publish\plutonium\* installer\publish\ -Recurse
 wix build installer\Plutonium.wxs -o artifacts\Plutonium-Setup.msi -ext WixToolset.UI.wixext
 ```
