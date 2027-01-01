@@ -15,7 +15,8 @@
   Build (after `dotnet publish ... -o installer\publish`):
     wix build installer\Plutonium.wxs -o Plutonium-Setup.msi -ext WixToolset.UI.wixext
 -->
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
   <Package Name="Plutonium"
            Manufacturer="Plutonium"
@@ -28,8 +29,7 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of Plutonium is already installed. Uninstall it first, or install the newer version." />
     <MediaTemplate EmbedCab="yes" />
 
-    <UIRef Id="WixUI_InstallDir" />
-    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
 
     <Feature Id="MainFeature" Title="Plutonium" Description="Plutonium EPUB reader" Level="1">
       <ComponentGroupRef Id="AppFiles" />
