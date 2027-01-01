@@ -60,7 +60,7 @@ public sealed partial class MainWindow : Window
         StartTimers();
 
         Activated += (_, e) => _isWindowActive =
-            e.WindowActivationState != Microsoft.UI.Windowing.WindowActivationState.Deactivated;
+            e.WindowActivationState != WindowActivationState.Deactivated;
         Closed += (_, _) => SaveAll();
 
         RootGrid.KeyDown += RootGrid_KeyDown;
@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window
         RootGrid.DragOver += RootGrid_DragOver;
         RootGrid.Drop += RootGrid_Drop;
 
-        Loaded += async (_, _) =>
+        RootGrid.Loaded += async (_, _) =>
         {
             if (!string.IsNullOrEmpty(_initialFile))
             {
@@ -161,10 +161,8 @@ public sealed partial class MainWindow : Window
 
     private static IEnumerable<Button> FindButtonsWithTagPrefix(DependencyObject root, string prefix)
     {
-        int count = VisualTreeHelper.GetChildCount(root);
-        for (int i = 0; i < count; i++)
+        foreach (var child in VisualTreeHelper.GetChildren(root))
         {
-            var child = VisualTreeHelper.GetChild(root, i);
             if (child is Button b && b.Tag is string tag && tag.StartsWith(prefix, StringComparison.Ordinal))
             {
                 yield return b;
@@ -312,12 +310,13 @@ public sealed partial class MainWindow : Window
             Windows.System.VirtualKey.PageDown => "PageDown",
             Windows.System.VirtualKey.PageUp => "PageUp",
             Windows.System.VirtualKey.Space => " ",
-            Windows.System.VirtualKey.OemComma => ",",
-            Windows.System.VirtualKey.OemQuestion => "/",
-            Windows.System.VirtualKey.OemMinus => "-",
-            Windows.System.VirtualKey.OemPlus => "=",
             _ => e.Key.ToString(),
         };
+        // WinRT VirtualKey has no Oem* members; map the Win32 VK codes directly.
+        if ((int)e.Key == 0xBC) { key = ","; }        // VK_OEM_COMMA (Ctrl+, = settings)
+        else if ((int)e.Key == 0xBF) { key = "/"; }   // VK_OEM_2     (Ctrl+/ = help)
+        else if ((int)e.Key == 0xBD) { key = "-"; }   // VK_OEM_MINUS (Ctrl+- = zoom out)
+        else if ((int)e.Key == 0xBB) { key = "="; }   // VK_OEM_PLUS  (Ctrl+= = zoom in)
         if (HandleKey(key, ctrl, shift, alt))
         {
             e.Handled = true;
