@@ -99,9 +99,14 @@ jobs:
           Write-Host "Installer version: $v"
 
       - name: Install WiX Toolset
+        shell: pwsh
         run: |
-          dotnet tool install --global wix --version 7.0.1
-          wix extension add WixToolset.UI.wixext
+          dotnet tool install --global wix --version 7.0.1 2>&1 |
+            ForEach-Object { Write-Host "::error::WIXTOOL:: $_" }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          wix extension add WixToolset.UI.wixext 2>&1 |
+            ForEach-Object { Write-Host "::error::WIXEXT:: $_" }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build the .msi installer
         working-directory: installer
