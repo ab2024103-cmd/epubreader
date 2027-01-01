@@ -50,9 +50,7 @@
        built-in Files element (the v4 successor to heat). -->
   <Fragment>
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
-      <Component Id="AppFilesComponent">
-        <Files Include="publish\**" />
-      </Component>
+      <Files Include="publish\**" />
     </ComponentGroup>
   </Fragment>
 
