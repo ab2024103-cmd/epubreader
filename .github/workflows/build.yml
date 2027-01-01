@@ -20,10 +20,12 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up .NET 8
+      - name: Set up .NET 8 (and the .NET 6 runtime the WASDK XamlCompiler needs)
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: |
+            8.0.x
+            6.0.x
 
       - name: Test the core library
         run: >-
@@ -54,6 +56,8 @@ jobs:
 
       - name: Build the app
         shell: pwsh
+        env:
+          DOTNET_ROLL_FORWARD: LatestMajor
         run: |
           dotnet build src/Plutonium/Plutonium.csproj -c Release -r win-x64 2>&1 | Tee-Object -FilePath build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -62,29 +66,14 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          dotnet --list-runtimes | ForEach-Object { Write-Host "::error::RUNTIME:: $_" }
-          $inJson = "src/Plutonium/obj/Release/net8.0-windows10.0.19041.0/win-x64/input.json"
-          if (Test-Path $inJson) {
-            $compiler = "$env:USERPROFILE\.nuget\packages\microsoft.windowsappsdk\1.6.250108002\tools\net6.0\..\net472\XamlCompiler.exe"
-            $env:DOTNET_ROLL_FORWARD = "LatestMajor"
-            Push-Location src/Plutonium
-            & $compiler "obj\Release\net8.0-windows10.0.19041.0\win-x64\input.json" "obj\Release\net8.0-windows10.0.19041.0\win-x64\manual-output.json" 2>&1 |
-              ForEach-Object { Write-Host "::error::MANUAL2:: $_" }
-            Write-Host "::error::MANUALEXIT2::$LASTEXITCODE"
-            Pop-Location
-            $manOut = "src/Plutonium/obj/Release/net8.0-windows10.0.19041.0/win-x64/manual-output.json"
-            if (Test-Path $manOut) {
-              $raw2 = (Get-Content $manOut -Raw) -replace "`r`n", " " -replace "`n", " "
-              for ($i = 0; $i -lt $raw2.Length; $i += 400) {
-                $len = [Math]::Min(400, $raw2.Length - $i)
-                Write-Host "::error::MANUALJSON2:: $($raw2.Substring($i, $len))"
-              }
-            } else {
-              Write-Host "::error::MANUALJSON2:: (manual-output.json was not created)"
-            }
+          if (Test-Path build.log) {
+            Get-Content build.log | Where-Object { $_ -match ': error |error CS|error MSB|error MC|error WMC' } |
+              Select-Object -First 25 | ForEach-Object { Write-Host "::error::$($_.Trim())" }
           }
 
       - name: Publish portable build (self-contained)
+        env:
+          DOTNET_ROLL_FORWARD: LatestMajor
         run: >-
           dotnet publish src/Plutonium/Plutonium.csproj
           -c Release -r win-x64 --self-contained true
