@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Plutonium.Core</RootNamespace>
+    <AssemblyName>Plutonium.Core</AssemblyName>
+    <Description>Platform-neutral core logic for the Plutonium EPUB reader: EPUB parsing, themes, storage, search and HTML rendering.</Description>
+  </PropertyGroup>
+
+</Project>

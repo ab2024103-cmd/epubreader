@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+artifacts/
+installer/publish/
+TestResults/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local EPUBs and scratch files (never commit books)
+*.epub
+!tests/**/sample*.epub
+
+# Misc
+Thumbs.db
+Desktop.ini
+*.tmp

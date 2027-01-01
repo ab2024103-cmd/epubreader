@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Plutonium installer (WiX Toolset v4).
+
+  Installs the self-contained publish output (built by CI into
+  installer/publish/) to "Program Files\Plutonium", creates Start Menu and
+  desktop shortcuts, adds an uninstall entry in Apps & features, and
+  registers Plutonium as an .epub handler:
+    HKCR\.epub                            -> Plutonium.epub
+    HKCR\Plutonium.epub\shell\open\command
+    HKCR\Applications\plutonium.exe\shell\open\command
+  Uninstall removes every registration above (standard MSI behaviour for
+  components owned by this package).
+
+  Build (after `dotnet publish ... -o installer\publish`):
+    wix build installer\Plutonium.wxs -o Plutonium-Setup.msi -ext WixToolset.UI.wixext
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package Name="Plutonium"
+           Manufacturer="Plutonium"
+           Version="1.0.0.0"
+           UpgradeCode="5bae1f02-4737-4995-8dc8-04daedbbf2dd"
+           Scope="perMachine"
+           Language="1033"
+           Compressed="yes"
+           Description="Plutonium — a calm EPUB reader for Windows (DRM-free EPUBs)"
+           Comments="Plutonium EPUB Reader">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Plutonium is already installed. Uninstall it first, or install the newer version." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <UIRef Id="WixUI_InstallDir" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+
+    <Feature Id="MainFeature" Title="Plutonium" Description="Plutonium EPUB reader" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="FileAssociation" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+  </Package>
+
+  <!-- Install folder: Program Files\Plutonium -->
+  <Fragment>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Plutonium" />
+    </StandardDirectory>
+  </Fragment>
+
+  <!-- Application files: harvested from the publish folder by WiX's
+       built-in Files element (the v4 successor to heat). -->
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="publish\**" />
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- .epub file association ("Open with Plutonium" + double-click) -->
+  <Fragment>
+    <Component Id="FileAssociation" Guid="6171c602-a093-4c27-9751-dda882ef6c58" Directory="INSTALLFOLDER">
+      <!-- .epub -> Plutonium.epub progid -->
+      <RegistryValue Root="HKCR" Key=".epub" Value="Plutonium.epub" Type="string" KeyPath="yes" />
+
+      <!-- ProgId description, icon and open verb -->
+      <RegistryValue Root="HKCR" Key="Plutonium.epub" Value="EPUB ebook" Type="string" />
+      <RegistryValue Root="HKCR" Key="Plutonium.epub\DefaultIcon" Value="[INSTALLFOLDER]plutonium.exe,0" Type="string" />
+      <RegistryValue Root="HKCR" Key="Plutonium.epub\shell\open\command"
+                     Value="&quot;[INSTALLFOLDER]plutonium.exe&quot; &quot;%1&quot;" Type="string" />
+
+      <!-- Also register under Applications so Plutonium shows up in
+           "Open with" and Settings > Apps > Default apps. -->
+      <RegistryValue Root="HKCR" Key="Applications\plutonium.exe\shell\open\command"
+                     Value="&quot;[INSTALLFOLDER]plutonium.exe&quot; &quot;%1&quot;" Type="string" />
+      <RegistryValue Root="HKCR" Key="Applications\plutonium.exe\SupportedTypes" Name=".epub" Value="" Type="string" />
+      <RegistryValue Root="HKCR" Key="Applications\plutonium.exe" Name="FriendlyAppName" Value="Plutonium" Type="string" />
+
+      <!-- RegisteredCapabilities for Default apps integration -->
+      <RegistryValue Root="HKLM" Key="Software\Plutonium\Capabilities" Name="ApplicationName" Value="Plutonium" Type="string" />
+      <RegistryValue Root="HKLM" Key="Software\Plutonium\Capabilities\FileAssociations" Name=".epub" Value="Plutonium.epub" Type="string" />
+    </Component>
+  </Fragment>
+
+  <!-- Start Menu shortcut -->
+  <Fragment>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppProgramsFolder" Name="Plutonium" />
+    </StandardDirectory>
+    <DirectoryRef Id="AppProgramsFolder">
+      <Component Id="StartMenuShortcut" Guid="fc96a891-04b5-4184-adeb-b944619dc680">
+        <Shortcut Id="StartMenuShortcutLink"
+                  Name="Plutonium"
+                  Description="Plutonium — EPUB reader"
+                  Target="[INSTALLFOLDER]plutonium.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveAppProgramsFolder" Directory="AppProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Plutonium" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+
+  <!-- Desktop shortcut -->
+  <Fragment>
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="9ffc6b5c-824e-4e41-8110-f159024a5645">
+        <Shortcut Id="DesktopShortcutLink"
+                  Name="Plutonium"
+                  Description="Plutonium — EPUB reader"
+                  Target="[INSTALLFOLDER]plutonium.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\Plutonium" Name="DesktopShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+
+</Wix>

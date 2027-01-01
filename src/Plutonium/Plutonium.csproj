@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>Plutonium</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\plutonium.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Self-contained deployment: the Windows App SDK binaries travel
+         app-locally with Plutonium.exe, so the .msi / portable zip need
+         no separate Windows App SDK runtime install. -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250108002" />
+    <ProjectReference Include="..\Plutonium.Core\Plutonium.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Logo images are loaded at runtime from next to the .exe -->
+    <Content Include="Assets\plutonium_logo_*.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\plutonium_logo.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
