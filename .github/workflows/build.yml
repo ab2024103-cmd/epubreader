@@ -63,8 +63,15 @@ jobs:
         shell: pwsh
         run: |
           if (Test-Path build.log) {
-            Get-Content build.log | Where-Object { $_ -match ': error ' } | Select-Object -First 40 |
+            $lines = Get-Content build.log
+            $lines | Where-Object { $_ -match 'error|WMC\d|MC\d{4}|exception' } | Select-Object -First 40 |
               ForEach-Object { Write-Host "::error::$($_.Trim())" }
+            $idx = 0..($lines.Count - 1) | Where-Object { $lines[$_] -match 'MSB3073|XamlCompiler' } | Select-Object -First 1
+            if ($null -ne $idx -and $idx -gt 0) {
+              $start = [Math]::Max(0, $idx - 30)
+              Write-Host "::error::--- context before XamlCompiler failure (lines $start-$idx) ---"
+              $lines[$start..$idx] | ForEach-Object { Write-Host "::error::$($_.Trim())" }
+            }
           }
 
       - name: Publish portable build (self-contained)
