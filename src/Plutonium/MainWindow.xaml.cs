@@ -118,7 +118,7 @@ public sealed partial class MainWindow : Window
 
     private void SetBrush(string key, string hex, byte alpha = 255)
     {
-        if (Resources[key] is SolidColorBrush brush)
+        if (Application.Current.Resources[key] is SolidColorBrush brush)
         {
             brush.Color = ParseHexColor(hex, alpha);
         }

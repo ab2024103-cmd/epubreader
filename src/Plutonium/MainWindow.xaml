@@ -8,19 +8,11 @@
     mc:Ignorable="d"
     Title="Plutonium — EPUB Reader">
 
-    <Window.Resources>
-        <!-- Mutable theme brushes: recoloured in code on theme change. -->
-        <SolidColorBrush x:Key="ThemeBackgroundBrush" Color="#121212" />
-        <SolidColorBrush x:Key="ThemeSurfaceBrush" Color="#1E1E2E" />
-        <SolidColorBrush x:Key="ThemeSidebarBrush" Color="#1A1A24" />
-        <SolidColorBrush x:Key="ThemeTextBrush" Color="#E8E8E8" />
-        <SolidColorBrush x:Key="ThemeSecondaryBrush" Color="#909090" />
-        <SolidColorBrush x:Key="ThemeAccentBrush" Color="#60A5FA" />
-        <SolidColorBrush x:Key="ThemeBorderBrush" Color="#55909090" />
-    </Window.Resources>
+    <!-- Theme brushes live in App.xaml Application.Resources (WinUI 3 Window
+         has no XAML Resources property element); MainWindow code recolours
+         them there on theme change. -->
 
-    <Grid x:Name="RootGrid" Background="{StaticResource ThemeBackgroundBrush}"
-          Foreground="{StaticResource ThemeTextBrush}">
+    <Grid x:Name="RootGrid" Background="{StaticResource ThemeBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <!-- toolbar -->

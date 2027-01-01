@@ -281,7 +281,7 @@ ReaderWebView.Visibility = Visibility.Visible;
             bool isActive = ReferenceEquals(tab, _activeTab);
             var foreground = isActive
                 ? new SolidColorBrush(Colors.White)
-                : (Brush)Resources["ThemeTextBrush"];
+                : (Brush)Application.Current.Resources["ThemeTextBrush"];
 
             var title = new TextBlock
             {
@@ -322,7 +322,7 @@ ReaderWebView.Visibility = Visibility.Visible;
                     : new SolidColorBrush(Colors.Transparent),
                 BorderBrush = isActive
                     ? new SolidColorBrush(Colors.Transparent)
-                    : (Brush)Resources["ThemeBorderBrush"],
+                    : (Brush)Application.Current.Resources["ThemeBorderBrush"],
                 BorderThickness = new Thickness(1),
                 Child = row,
                 Margin = new Thickness(0, 0, 2, 0),
@@ -990,7 +990,7 @@ ReaderWebView.Visibility = Visibility.Visible;
         BookmarkButtonLabel.Text = bookmarked ? "★ Bookmarked" : "☆ Bookmark";
         BookmarkButtonLabel.Foreground = bookmarked
             ? new SolidColorBrush(ParseHexColor(_palette.BookmarkStar))
-            : (Brush)Resources["ThemeTextBrush"];
+            : (Brush)Application.Current.Resources["ThemeTextBrush"];
     }
 
     // -------------------------------------------------------------------- search

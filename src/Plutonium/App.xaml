@@ -3,7 +3,14 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
-        <!-- Theme brushes live in MainWindow.Resources so they can be
-             recoloured at runtime when the user cycles Dark/Light/Sepia. -->
+        <!-- Mutable theme brushes: recoloured in code on theme change
+             (Dark / Light / Sepia). Default values are the Dark palette. -->
+        <SolidColorBrush x:Key="ThemeBackgroundBrush" Color="#121212" />
+        <SolidColorBrush x:Key="ThemeSurfaceBrush" Color="#1E1E2E" />
+        <SolidColorBrush x:Key="ThemeSidebarBrush" Color="#1A1A24" />
+        <SolidColorBrush x:Key="ThemeTextBrush" Color="#E8E8E8" />
+        <SolidColorBrush x:Key="ThemeSecondaryBrush" Color="#909090" />
+        <SolidColorBrush x:Key="ThemeAccentBrush" Color="#60A5FA" />
+        <SolidColorBrush x:Key="ThemeBorderBrush" Color="#55909090" />
     </Application.Resources>
 </Application>
