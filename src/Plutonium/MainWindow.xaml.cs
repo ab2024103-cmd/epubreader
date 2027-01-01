@@ -188,8 +188,7 @@ public sealed partial class MainWindow : Window
 
     private void ThemeButton_Click(object sender, RoutedEventArgs e) => CycleTheme();
 
-    private async void BookmarkButton_Click(object sender, RoutedEventArgs e) =>
-        await Task.Run(() => { }).ContinueWith(_ => ToggleBookmark(), TaskScheduler.FromCurrentSynchronizationContext());
+    private void BookmarkButton_Click(object sender, RoutedEventArgs e) => ToggleBookmark();
 
     private void ColumnsButton_Click(object sender, RoutedEventArgs e)
     {

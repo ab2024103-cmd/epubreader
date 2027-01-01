@@ -272,7 +272,7 @@ public static class EpubParser
         else
         {
             coverItem = manifest.Values.FirstOrDefault(i =>
-                i.Properties.Split(' ', '.', StringSplitOptions.RemoveEmptyEntries)
+                i.Properties.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                     .Any(p => string.Equals(p, "cover-image", StringComparison.OrdinalIgnoreCase)));
         }
         if (coverItem is not null)
@@ -370,12 +370,13 @@ public static class EpubParser
                 .Any(p => string.Equals(p, "nav", StringComparison.OrdinalIgnoreCase)));
         if (navItem is not null)
         {
-            var entry = FindEntry(archive, ResolveHref(opfDir, navItem.Href));
+            string navPath = ResolveHref(opfDir, navItem.Href);
+            var entry = FindEntry(archive, navPath);
             if (entry is not null)
             {
                 try
                 {
-                    var toc = ParseNavDocument(ReadEntryText(entry), opfDir);
+                    var toc = ParseNavDocument(ReadEntryText(entry), DirectoryOf(navPath));
                     if (toc.Count > 0)
                     {
                         return toc;
@@ -451,7 +452,20 @@ public static class EpubParser
             return result;
         }
 
-        WalkNavList(tocNav, navDir, 0, result, isRoot: true);
+        // The toc nav normally contains a single top-level <ol>.
+        var topOl = tocNav.Elements().FirstOrDefault(e => e.Name.LocalName == "ol");
+        if (topOl is not null)
+        {
+            WalkNavList(topOl, navDir, 0, result, isRoot: false);
+            if (result.Count == 0)
+            {
+                WalkNavList(tocNav, navDir, 0, result, isRoot: true);
+            }
+        }
+        else
+        {
+            WalkNavList(tocNav, navDir, 0, result, isRoot: true);
+        }
         return result;
     }
 
@@ -467,7 +481,7 @@ public static class EpubParser
                 string title = TextUtil.HtmlToText(anchor.Value);
                 if (href.Length > 0 && title.Length > 0)
                 {
-                    var (file, fragment) = SplitFragment(ResolveHref(baseDir, href));
+                    var (file, fragment) = ResolveWithFragment(baseDir, href);
                     result.Add(new TocEntry { Title = title, ChapterHref = file, Fragment = fragment, Depth = depth });
                 }
                 else if (title.Length > 0)
@@ -489,7 +503,7 @@ public static class EpubParser
                 string title = TextUtil.HtmlToText(a.Value);
                 if (href.Length > 0 && title.Length > 0)
                 {
-                    var (file, fragment) = SplitFragment(ResolveHref(baseDir, href));
+                    var (file, fragment) = ResolveWithFragment(baseDir, href);
                     result.Add(new TocEntry { Title = title, ChapterHref = file, Fragment = fragment, Depth = depth });
                 }
             }
@@ -525,7 +539,7 @@ public static class EpubParser
             if (title.Length > 0 || src.Length > 0)
             {
                 var (file, fragment) = src.Length > 0
-                    ? SplitFragment(ResolveHref(baseDir, src))
+                    ? ResolveWithFragment(baseDir, src)
                     : ("", (string?)null);
                 result.Add(new TocEntry
                 {
