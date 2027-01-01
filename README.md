@@ -99,6 +99,19 @@ settings panel.
 | `Ctrl+H` | Highlight the current selection |
 | `Ctrl+=` / `Ctrl+−` | Increase / decrease text size |
 
+## Troubleshooting
+
+**Plutonium doesn't start at all** (double-clicking does nothing): the
+process is dying before the window opens. Recent builds ship the VC++
+runtime app-locally and write diagnostics to
+`%APPDATA%\Plutonium\Logs\` (`startup.log` shows how far startup got;
+`crash.log` has full exception details). If a previous session crashed,
+Plutonium shows a dialog on the next launch with **Copy crash details**
+and **Open log folder** buttons. Also make sure the free
+[Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)
+is installed — without it, book pages can't be displayed (Plutonium
+warns about this on the home screen).
+
 ## Where your data lives
 
 Plutonium keeps everything under `%APPDATA%\Plutonium`:
@@ -128,6 +141,13 @@ dotnet test tests\Plutonium.Core.Tests\Plutonium.Core.Tests.csproj
 
 # Publish the portable (self-contained) build
 dotnet publish src\Plutonium\Plutonium.csproj -c Release -r win-x64 --self-contained true -o artifacts\publish\plutonium
+
+# IMPORTANT: also copy the MSVC runtime dlls next to Plutonium.exe
+# (vcruntime140.dll, msvcp140.dll, vcruntime140_1.dll, concrt140.dll from
+# "C:\Program Files\Microsoft Visual Studio\2022\...\VC\Redist\MSVC\...\x64\Microsoft.VC143.CRT").
+# 'dotnet publish' does not include them, and without them Plutonium fails
+# to start on PCs that don't have the VC++ Redistributable installed.
+# CI (.github/workflows/build.yml) does this copy automatically.
 
 # Build the .msi installer (WiX 6; authoring schema is the v4 wxs namespace)
 dotnet tool install --global wix --version 6.0.2

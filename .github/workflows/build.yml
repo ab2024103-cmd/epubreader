@@ -79,16 +79,39 @@ jobs:
           -c Release -r win-x64 --self-contained true
           -o artifacts/publish/plutonium
 
+      - name: Copy VC++ runtime into publish output
+        shell: pwsh
+        run: |
+          # Windows App SDK native dlls import the MSVC runtime, which
+          # 'dotnet publish' does NOT copy. Ship it app-locally (next to
+          # Plutonium.exe) so the app also runs on PCs without the VC++
+          # Redistributable installed (common on clean Windows 10).
+          $candidates = @(
+            'C:\Program Files\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT',
+            'C:\Program Files (x86)\Windows Kits\10\Redist\*\x64\Microsoft.VC*.CRT'
+          )
+          $crtDir = $candidates |
+            ForEach-Object { Get-ChildItem -Path $_ -Directory -ErrorAction SilentlyContinue } |
+            Select-Object -First 1
+          if (-not $crtDir) { throw 'MSVC CRT folder not found on runner' }
+          Write-Host "CRT folder: $($crtDir.FullName)"
+          $dest = (Resolve-Path 'artifacts/publish/plutonium').Path
+          foreach ($n in @('vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'concrt140.dll')) {
+            $src = Join-Path $crtDir.FullName $n
+            if (Test-Path $src) { Copy-Item $src $dest -Force; Write-Host "copied $n" }
+          }
+          $missing = @('vcruntime140.dll', 'msvcp140.dll') |
+            Where-Object { -not (Test-Path (Join-Path $dest $_)) }
+          if ($missing.Count -gt 0) { throw "VC++ runtime incomplete after copy, missing: $($missing -join ', ')" }
+
       - name: Verify native runtime files shipped
         shell: pwsh
         run: |
           $dir = 'artifacts/publish/plutonium'
-          $required = @('Plutonium.exe', 'Microsoft.UI.Xaml.dll', 'WebView2Loader.dll')
+          $required = @('Plutonium.exe', 'Microsoft.UI.Xaml.dll', 'WebView2Loader.dll', 'vcruntime140.dll', 'msvcp140.dll')
           $missing = @($required | Where-Object { -not (Test-Path (Join-Path $dir $_)) })
-          $vc = @('vcruntime140.dll', 'msvcp140.dll', 'concrt140.dll') |
-            Where-Object { Test-Path (Join-Path $dir $_) }
           $dllCount = (Get-ChildItem $dir -Filter *.dll).Count
-          Write-Host "::notice::Publish folder has $dllCount dlls. Missing required: $($missing -join ', '). VC++ runtime shipped: $($vc -join ', ')"
+          Write-Host "::notice::Publish folder has $dllCount dlls. Missing required: $($missing -join ', ')"
           if ($missing.Count -gt 0) { exit 1 }
 
       - name: Stage publish output for the installer
