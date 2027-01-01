@@ -161,8 +161,10 @@ public sealed partial class MainWindow : Window
 
     private static IEnumerable<Button> FindButtonsWithTagPrefix(DependencyObject root, string prefix)
     {
-        foreach (var child in VisualTreeHelper.GetChildren(root))
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
         {
+            var child = VisualTreeHelper.GetChild(root, i);
             if (child is Button b && b.Tag is string tag && tag.StartsWith(prefix, StringComparison.Ordinal))
             {
                 yield return b;
