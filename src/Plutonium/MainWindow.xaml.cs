@@ -63,7 +63,7 @@ public sealed partial class MainWindow : Window
             e.WindowActivationState != Microsoft.UI.Windowing.WindowActivationState.Deactivated;
         Closed += (_, _) => SaveAll();
 
-        AcceleratorKeyDown += MainWindow_AcceleratorKeyDown;
+        RootGrid.KeyDown += RootGrid_KeyDown;
         RootGrid.AllowDrop = true;
         RootGrid.DragOver += RootGrid_DragOver;
         RootGrid.Drop += RootGrid_Drop;
@@ -298,11 +298,11 @@ public sealed partial class MainWindow : Window
 
     // --------------------------------------------------------------- keyboard
 
-    private void MainWindow_AcceleratorKeyDown(Window sender, AcceleratorKeyDownEventArgs e)
+    private void RootGrid_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
     {
-        bool ctrl = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Control);
-        bool shift = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift);
-        bool alt = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Menu);
+        bool ctrl = IsVirtualKeyDown(Windows.System.VirtualKey.Control);
+        bool shift = IsVirtualKeyDown(Windows.System.VirtualKey.Shift);
+        bool alt = IsVirtualKeyDown(Windows.System.VirtualKey.Menu);
         string key = e.Key switch
         {
             Windows.System.VirtualKey.Right => "ArrowRight",
@@ -323,6 +323,10 @@ public sealed partial class MainWindow : Window
             e.Handled = true;
         }
     }
+
+    private static bool IsVirtualKeyDown(Windows.System.VirtualKey key) =>
+        (Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(key)
+            & Windows.UI.Core.CoreVirtualKeyStates.Down) == Windows.UI.Core.CoreVirtualKeyStates.Down;
 
     /// <summary>Shared shortcut handling for XAML accelerators and keys
     /// forwarded from the WebView2 page script. Returns true if handled.</summary>

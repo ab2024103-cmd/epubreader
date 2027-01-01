@@ -19,7 +19,7 @@ public partial class App : Application
         // A file passed on the command line ("Open with Plutonium" /
         // plutonium.exe book.epub) is picked up from Program.Main; the
         // launch arguments string is a fallback for packaged-style launches.
-        string? initialPath = Program.InitialEpubPath;
+        string? initialPath = AppEntry.InitialEpubPath;
         if (string.IsNullOrWhiteSpace(initialPath) && !string.IsNullOrWhiteSpace(args.Arguments))
         {
             initialPath = args.Arguments.Trim().Trim('"');

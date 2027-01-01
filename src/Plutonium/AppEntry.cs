@@ -12,7 +12,7 @@ namespace Plutonium;
 /// framework-dependent unpackaged builds get auto-initialization from
 /// WindowsPackageType=None.
 /// </summary>
-public static class Program
+public static class AppEntry
 {
     /// <summary>First .epub path found on the command line, if any.</summary>
     public static string? InitialEpubPath { get; private set; }
