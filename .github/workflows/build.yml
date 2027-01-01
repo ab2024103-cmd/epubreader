@@ -53,7 +53,19 @@ jobs:
           } catch { Write-Host "diagnostic failed: $_" }
 
       - name: Build the app
-        run: dotnet build src/Plutonium/Plutonium.csproj -c Release -r win-x64
+        shell: pwsh
+        run: |
+          dotnet build src/Plutonium/Plutonium.csproj -c Release -r win-x64 2>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Report build errors
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path build.log) {
+            Get-Content build.log | Where-Object { $_ -match ': error ' } | Select-Object -First 40 |
+              ForEach-Object { Write-Host "::error::$($_.Trim())" }
+          }
 
       - name: Publish portable build (self-contained)
         run: >-
