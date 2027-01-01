@@ -60,9 +60,9 @@ public sealed partial class MainWindow
     {
         button.Background = selected
             ? new SolidColorBrush(ParseHexColor(_palette.Accent))
-            : new SolidColorBrush(Colors.Transparent);
+            : new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         button.Foreground = selected
-            ? new SolidColorBrush(Colors.White)
+            ? new SolidColorBrush(Microsoft.UI.Colors.White)
             : (Brush)Application.Current.Resources["ThemeTextBrush"];
     }
 
@@ -91,9 +91,9 @@ public sealed partial class MainWindow
             Content = content,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-            Background = new SolidColorBrush(Colors.Transparent),
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             BorderThickness = new Thickness(0),
-            Padding = new Thickness(8, 5),
+            Padding = new Thickness(8, 5, 8, 5),
         };
     }
 
@@ -270,9 +270,9 @@ public sealed partial class MainWindow
             var editButton = new Button
             {
                 Content = new TextBlock { Text = "✎" },
-                Background = new SolidColorBrush(Colors.Transparent),
+                Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
                 BorderThickness = new Thickness(0),
-                Padding = new Thickness(6, 2),
+                Padding = new Thickness(6, 2, 6, 2),
                 VerticalAlignment = VerticalAlignment.Top,
             };
             ToolTipService.SetToolTip(editButton, "View / edit this highlight's note");
@@ -288,7 +288,7 @@ public sealed partial class MainWindow
             grid.Children.Add(colorBar);
             grid.Children.Add(mainButton);
             grid.Children.Add(editButton);
-            grid.Padding = new Thickness(6, 4);
+            grid.Padding = new Thickness(6, 4, 6, 4);
 
             HighlightsListPanel.Children.Add(grid);
         }

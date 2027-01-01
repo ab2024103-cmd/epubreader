@@ -280,7 +280,7 @@ ReaderWebView.Visibility = Visibility.Visible;
         {
             bool isActive = ReferenceEquals(tab, _activeTab);
             var foreground = isActive
-                ? new SolidColorBrush(Colors.White)
+                ? new SolidColorBrush(Microsoft.UI.Colors.White)
                 : (Brush)Application.Current.Resources["ThemeTextBrush"];
 
             var title = new TextBlock
@@ -294,17 +294,13 @@ ReaderWebView.Visibility = Visibility.Visible;
             var close = new Button
             {
                 Content = new TextBlock { Text = "✕", FontSize = 11 },
-                Padding = new Thickness(5, 1),
-                Background = new SolidColorBrush(Colors.Transparent),
+                Padding = new Thickness(5, 1, 5, 1),
+                Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
                 BorderThickness = new Thickness(0),
                 Foreground = foreground,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            close.Click += (_, e) =>
-            {
-                e.Handled = true;
-                _ = CloseTabAsync(tab);
-            };
+            close.Click += (_, _) => _ = CloseTabAsync(tab);
 
             var row = new StackPanel
             {
@@ -315,13 +311,13 @@ ReaderWebView.Visibility = Visibility.Visible;
 
             var border = new Border
             {
-                Padding = new Thickness(10, 3),
+                Padding = new Thickness(10, 3, 10, 3),
                 CornerRadius = new CornerRadius(6),
                 Background = isActive
                     ? new SolidColorBrush(ParseHexColor(_palette.Accent))
-                    : new SolidColorBrush(Colors.Transparent),
+                    : new SolidColorBrush(Microsoft.UI.Colors.Transparent),
                 BorderBrush = isActive
-                    ? new SolidColorBrush(Colors.Transparent)
+                    ? new SolidColorBrush(Microsoft.UI.Colors.Transparent)
                     : (Brush)Application.Current.Resources["ThemeBorderBrush"],
                 BorderThickness = new Thickness(1),
                 Child = row,
@@ -486,11 +482,14 @@ ReaderWebView.Visibility = Visibility.Visible;
             ReaderWebView.CoreWebView2.Navigate(
                 $"https://{HtmlRenderer.VirtualHost}/{chapterFile}?t={sequence}");
         }
-        catch (WebView2RuntimeNotFoundException)
+        catch (System.Runtime.InteropServices.COMException ex)
         {
+            // EnsureCoreWebView2Async surfaces a missing WebView2 runtime as a
+            // COMException in the Windows App SDK projection.
             await ShowMessageAsync("WebView2 runtime missing",
-                "Plutonium displays books with the Microsoft Edge WebView2 runtime, which isn't installed on this PC. " +
-                "Install the Evergreen WebView2 runtime from Microsoft and try again.");
+                "Plutonium displays books with the Microsoft Edge WebView2 runtime, which isn't installed (or failed to start) on this PC. " +
+                "Install the Evergreen WebView2 runtime from Microsoft and try again." +
+                $"\n\n({ex.HResult:X8})");
         }
         catch (Exception ex)
         {
@@ -868,8 +867,8 @@ ReaderWebView.Visibility = Visibility.Visible;
             {
                 Content = new TextBlock { Text = kind.ToString(), FontSize = 11 },
                 Background = new SolidColorBrush(ParseHexColor(_palette.HighlightSolidCss(kind))),
-                Foreground = new SolidColorBrush(Colors.Black),
-                Padding = new Thickness(8, 3),
+                Foreground = new SolidColorBrush(Microsoft.UI.Colors.Black),
+                Padding = new Thickness(8, 3, 8, 3),
                 Tag = kind,
             };
             button.Click += (_, _) =>
@@ -928,7 +927,7 @@ ReaderWebView.Visibility = Visibility.Visible;
         {
             bool isSelected = button.Tag is HighlightColorKind kind && kind == selected;
             button.BorderThickness = new Thickness(isSelected ? 3 : 1);
-            button.BorderBrush = new SolidColorBrush(isSelected ? Colors.White : Colors.Transparent);
+            button.BorderBrush = new SolidColorBrush(isSelected ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Transparent);
         }
     }
 

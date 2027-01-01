@@ -151,7 +151,7 @@ public sealed partial class MainWindow : Window
                 button.Content = new TextBlock
                 {
                     Text = kind == _settings.LastHighlightColor ? "✓" : "",
-                    Foreground = new SolidColorBrush(Colors.White),
+                    Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     FontSize = 12,
                 };

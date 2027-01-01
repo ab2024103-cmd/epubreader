@@ -17,9 +17,11 @@ public partial class App : Application
         _window = new MainWindow();
 
         // A file passed on the command line ("Open with Plutonium" /
-        // plutonium.exe book.epub) is picked up from Program.Main; the
-        // launch arguments string is a fallback for packaged-style launches.
-        string? initialPath = AppEntry.InitialEpubPath;
+        // plutonium.exe book.epub) is picked up from the process arguments;
+        // the launch arguments string is a fallback for packaged-style launches.
+        string? initialPath = Environment.GetCommandLineArgs()
+            .FirstOrDefault(a => a.EndsWith(".epub", StringComparison.OrdinalIgnoreCase)
+                && !a.StartsWith('-') && File.Exists(a));
         if (string.IsNullOrWhiteSpace(initialPath) && !string.IsNullOrWhiteSpace(args.Arguments))
         {
             initialPath = args.Arguments.Trim().Trim('"');
