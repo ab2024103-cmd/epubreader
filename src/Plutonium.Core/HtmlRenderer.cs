@@ -200,7 +200,7 @@ public static class HtmlRenderer
             }
             string resolved = EpubParser.ResolveHref(baseDir, url);
             return book.Resources.ContainsKey(resolved)
-                ? $"url(\"{ResourceUrl(resolved, mode)}\")"
+                ? $"url(\"{ResourceUrl(resolved, book, mode)}\")"
                 : match.Value;
         });
     }
@@ -220,7 +220,7 @@ public static class HtmlRenderer
             {
                 return tag;
             }
-            string rewritten = SetAttr(RemoveAttr(tag, "srcset"), attrName, ResourceUrl(resolved, mode));
+            string rewritten = SetAttr(RemoveAttr(tag, "srcset"), attrName, ResourceUrl(resolved, book, mode));
             return rewritten;
         }
 
