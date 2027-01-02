@@ -5,7 +5,8 @@
     <Application.Resources>
       <ResourceDictionary>
         <!-- Framework default styles / theme resources for all controls. -->
-        <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+        <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls"
+                             x:Key="using:Microsoft.UI.Xaml.Controls" />
 
         <!-- Mutable theme brushes: recoloured in code on theme change
              (Dark / Light / Sepia). Default values are the Dark palette.
