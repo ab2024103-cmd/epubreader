@@ -63,7 +63,7 @@ public sealed partial class MainWindow
             : new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         button.Foreground = selected
             ? new SolidColorBrush(Microsoft.UI.Colors.White)
-            : (Brush)Application.Current.Resources["ThemeTextBrush"];
+            : ThemeBrush("ThemeTextBrush");
     }
 
     private void RefreshAllPanels()
@@ -78,7 +78,7 @@ public sealed partial class MainWindow
     private TextBlock PlaceholderText(string text) => new()
     {
         Text = text,
-        Foreground = (Brush)Application.Current.Resources["ThemeSecondaryBrush"],
+        Foreground = ThemeBrush("ThemeSecondaryBrush"),
         TextWrapping = TextWrapping.Wrap,
         Margin = new Thickness(8),
         FontSize = 13,
@@ -190,7 +190,7 @@ public sealed partial class MainWindow
             {
                 Text = $"Page {captured.Page} · {captured.CreatedUtc.ToLocalTime():g}",
                 FontSize = 12,
-                Foreground = (Brush)Application.Current.Resources["ThemeSecondaryBrush"],
+                Foreground = ThemeBrush("ThemeSecondaryBrush"),
             });
             var button = RowButton(panel);
             button.Click += async (_, _) =>
@@ -259,7 +259,7 @@ public sealed partial class MainWindow
                     : $"“{captured.Note}”",
                 FontStyle = Windows.UI.Text.FontStyle.Italic,
                 FontSize = 12,
-                Foreground = (Brush)Application.Current.Resources["ThemeSecondaryBrush"],
+                Foreground = ThemeBrush("ThemeSecondaryBrush"),
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 MaxLines = 2,
             });
@@ -387,7 +387,7 @@ public sealed partial class MainWindow
             RecentListPanel.Children.Add(new TextBlock
             {
                 Text = "No recent books yet — open an .epub to get started.",
-                Foreground = (Brush)Application.Current.Resources["ThemeSecondaryBrush"],
+                Foreground = ThemeBrush("ThemeSecondaryBrush"),
                 FontSize = 13,
             });
             return;
@@ -408,12 +408,12 @@ public sealed partial class MainWindow
             {
                 Text = captured.Path,
                 FontSize = 11,
-                Foreground = (Brush)Application.Current.Resources["ThemeSecondaryBrush"],
+                Foreground = ThemeBrush("ThemeSecondaryBrush"),
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 MaxWidth = 500,
             });
             var button = RowButton(panel);
-            button.Background = (Brush)Application.Current.Resources["ThemeSurfaceBrush"];
+            button.Background = ThemeBrush("ThemeSurfaceBrush");
             button.CornerRadius = new CornerRadius(6);
             button.Margin = new Thickness(0, 0, 0, 2);
             button.Click += async (_, _) =>
@@ -445,7 +445,7 @@ public sealed partial class MainWindow
             ChapterStatusText.Text = "";
             ReadingProgressBar.Value = 0;
             BookmarkButtonLabel.Text = "☆ Bookmark";
-            BookmarkButtonLabel.Foreground = (Brush)Application.Current.Resources["ThemeTextBrush"];
+            BookmarkButtonLabel.Foreground = ThemeBrush("ThemeTextBrush");
             return;
         }
 

@@ -54,6 +54,7 @@ public partial class App : Application
         CrashLog.Mark("OnLaunched begin");
         try
         {
+            ProbeXamlInflation();
             _window = new MainWindow();
             CrashLog.Mark("MainWindow created");
 
@@ -91,6 +92,37 @@ public partial class App : Application
             else
             {
                 ShowNativeFatal(ex);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Diagnostic probes (results go to startup.log): inflates a few bare
+    /// framework controls through XamlReader before the real window, so a
+    /// future XAML-parse failure can be told apart from a resource-scope
+    /// problem. Cheap, UI-free, and exceptions are only logged.
+    /// </summary>
+    private static void ProbeXamlInflation()
+    {
+        const string ns = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"";
+        string[] probes =
+        {
+            $"<Border {ns} Padding=\"6,4,6,4\" />",
+            $"<Button {ns} Content=\"probe\" />",
+            $"<TextBox {ns} />",
+            $"<ProgressBar {ns} />",
+            $"<FontIcon {ns} Glyph=\"&#xE713;\" />",
+        };
+        foreach (string xaml in probes)
+        {
+            try
+            {
+                _ = Microsoft.UI.Xaml.Markup.XamlReader.Load(xaml);
+                CrashLog.Mark("probe OK: " + (xaml.Length > 50 ? xaml[..50] : xaml));
+            }
+            catch (Exception ex)
+            {
+                CrashLog.Mark($"probe FAIL {ex.GetType().Name} 0x{ex.HResult:X8}: {(xaml.Length > 50 ? xaml[..50] : xaml)}");
             }
         }
     }

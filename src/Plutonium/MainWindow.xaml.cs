@@ -52,6 +52,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         CrashLog.Mark("MainWindow: XAML loaded");
+        RootGrid.Background = ThemeBrush("ThemeBackgroundBrush");
 
         _storage = new StorageService();
         _settings = new AppSettings();
@@ -308,11 +309,15 @@ public sealed partial class MainWindow : Window
 
     private void SetBrush(string key, string hex, byte alpha = 255)
     {
-        if (Application.Current.Resources[key] is SolidColorBrush brush)
+        if (RootGrid.Resources[key] is SolidColorBrush brush)
         {
             brush.Color = ParseHexColor(hex, alpha);
         }
     }
+
+    /// <summary>The shared mutable theme brush (defined in MainWindow.xaml
+    /// RootGrid.Resources; recoloured in place by <see cref="SetBrush"/>).</summary>
+    private Brush ThemeBrush(string key) => (Brush)RootGrid.Resources[key];
 
     internal static Color ParseHexColor(string hex, byte alpha = 255)
     {
