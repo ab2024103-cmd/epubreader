@@ -54,6 +54,7 @@ public partial class App : Application
         CrashLog.Mark("OnLaunched begin");
         try
         {
+            ProbeXamlFragments();
             _window = new MainWindow();
             CrashLog.Mark("MainWindow created");
 
@@ -91,6 +92,48 @@ public partial class App : Application
             else
             {
                 ShowNativeFatal(ex);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Diagnostic probes (results go to startup.log; remove once startup is
+    /// proven on real machines): inflates MainWindow.xaml fragments through
+    /// XamlReader before the real window so a parse failure can be localized
+    /// to a fragment. A "begin" marker is written before each load, so even
+    /// a hang points at the exact fragment.
+    /// </summary>
+    private static void ProbeXamlFragments()
+    {
+        const string ns = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"";
+        var probes = new (string Name, string Xaml)[]
+        {
+            ("brush-in-ancestor-dictionary",
+                $"<Grid {ns}><Grid.Resources><ResourceDictionary>" +
+                "<SolidColorBrush x:Key=\"ProbeBrush\" Color=\"#010203\" />" +
+                "</ResourceDictionary></Grid.Resources>" +
+                "<Border Background=\"{StaticResource ProbeBrush}\" /></Grid>"),
+            ("fonticon", $"<FontIcon {ns} Glyph=\"&#xE713;\" FontSize=\"14\" />"),
+            ("scrollviewer-button",
+                $"<ScrollViewer {ns} HorizontalScrollBarVisibility=\"Auto\">" +
+                "<StackPanel><Button Content=\"x\" Padding=\"8,6,8,6\" /></StackPanel></ScrollViewer>"),
+            ("image-no-source", $"<Image {ns} Width=\"150\" Height=\"150\" />"),
+            ("scale-transform",
+                $"<Border {ns} RenderTransformOrigin=\"0,0\">" +
+                "<Border.RenderTransform><ScaleTransform ScaleX=\"0\" /></Border.RenderTransform></Border>"),
+        };
+
+        foreach (var (name, xaml) in probes)
+        {
+            CrashLog.Mark($"probe begin: {name}");
+            try
+            {
+                _ = Microsoft.UI.Xaml.Markup.XamlReader.Load(xaml);
+                CrashLog.Mark($"probe OK: {name}");
+            }
+            catch (Exception ex)
+            {
+                CrashLog.Mark($"probe FAIL {name}: {ex.GetType().Name} 0x{ex.HResult:X8}");
             }
         }
     }

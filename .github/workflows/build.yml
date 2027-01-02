@@ -114,6 +114,17 @@ jobs:
           Write-Host "::notice::Publish folder has $dllCount dlls. Missing required: $($missing -join ', ')"
           if ($missing.Count -gt 0) { exit 1 }
 
+      - name: Dump XAML load diagnostics (CI only)
+        shell: pwsh
+        run: |
+          $loads = Get-ChildItem src/Plutonium/obj -Recurse -Filter *.g.i.cs -ErrorAction SilentlyContinue |
+            Select-String -Pattern 'LoadComponent' |
+            ForEach-Object { "$($_.Filename): $($_.Line.Trim())" }
+          Write-Host "::notice::GENERATED LOADS :: $($loads -join ' | ')"
+          $xbf = @(Get-ChildItem artifacts/publish/plutonium -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Extension -in '.xbf', '.pri' } | ForEach-Object { $_.Name })
+          Write-Host "::notice::PUBLISH XBF/PRI ($($xbf.Count)) :: $($xbf -join ', ')"
+
       - name: Stage publish output for the installer
         shell: pwsh
         run: |
