@@ -288,6 +288,33 @@ public sealed partial class MainWindow : Window
         SetBrush("ThemeAccentBrush", _palette.Accent);
         SetBrush("ThemeBorderBrush", _palette.TextSecondary, 0x59);
 
+        // Assign the shared brush instances to every themed element. Done
+        // in code (not XAML StaticResource) because parse-time resource
+        // resolution fails with 0x802B000A on some Windows 10 machines.
+        ToolbarBorder.Background = ThemeBrush("ThemeSurfaceBrush");
+        ToolbarBorder.BorderBrush = ThemeBrush("ThemeBorderBrush");
+        HighlightSwatchesBorder.BorderBrush = ThemeBrush("ThemeBorderBrush");
+        HighlightLabelText.Foreground = ThemeBrush("ThemeSecondaryBrush");
+        TabBarBorder.Background = ThemeBrush("ThemeSidebarBrush");
+        TabBarBorder.BorderBrush = ThemeBrush("ThemeBorderBrush");
+        SidebarPanel.Background = ThemeBrush("ThemeSidebarBrush");
+        SidebarPanel.BorderBrush = ThemeBrush("ThemeBorderBrush");
+        SearchStatusText.Foreground = ThemeBrush("ThemeSecondaryBrush");
+        HomePanel.Background = ThemeBrush("ThemeBackgroundBrush");
+        HomeSubtitleText.Foreground = ThemeBrush("ThemeSecondaryBrush");
+        HomeTipText.Foreground = ThemeBrush("ThemeSecondaryBrush");
+        WebView2WarningPanel.Background = ThemeBrush("ThemeSurfaceBrush");
+        WebView2WarningPanel.BorderBrush = ThemeBrush("ThemeBorderBrush");
+        CoverOverlay.Background = ThemeBrush("ThemeBackgroundBrush");
+        CoverAuthorText.Foreground = ThemeBrush("ThemeSecondaryBrush");
+        HighlightBar.Background = ThemeBrush("ThemeSurfaceBrush");
+        HighlightBar.BorderBrush = ThemeBrush("ThemeBorderBrush");
+        StatusBarBorder.Background = ThemeBrush("ThemeSurfaceBrush");
+        StatusBarBorder.BorderBrush = ThemeBrush("ThemeBorderBrush");
+        ProgressTrackBorder.Background = ThemeBrush("ThemeBorderBrush");
+        ProgressFillBorder.Background = ThemeBrush("ThemeAccentBrush");
+        ChapterStatusText.Foreground = ThemeBrush("ThemeSecondaryBrush");
+
         RootGrid.RequestedTheme = theme == ReaderTheme.Dark
             ? ElementTheme.Dark
             : ElementTheme.Light;

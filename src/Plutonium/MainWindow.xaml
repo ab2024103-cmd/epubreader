@@ -8,9 +8,11 @@
     mc:Ignorable="d"
     Title="Plutonium — EPUB Reader">
 
-    <!-- Theme brushes live in App.xaml Application.Resources (WinUI 3 Window
-         has no XAML Resources property element); MainWindow code recolours
-         them there on theme change. -->
+    <!-- Theme brushes are defined in RootGrid.Resources below and assigned
+         in code (ApplyTheme). The StaticResource markup extension is
+         deliberately not used in this file: parse-time resource resolution
+         fails with HRESULT 0x802B000A on some Windows 10 / Windows App SDK
+         combinations, which killed the app before any window appeared. -->
 
     <Grid x:Name="RootGrid">
         <!-- Theme brushes (the instances used by XAML + code; recoloured by
@@ -39,8 +41,7 @@
         </Grid.RowDefinitions>
 
         <!-- ======================= TOOLBAR ======================= -->
-        <Border Grid.Row="0" Background="{StaticResource ThemeSurfaceBrush}"
-                BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,0,1"
+        <Border x:Name="ToolbarBorder" Grid.Row="0" BorderThickness="0,0,0,1"
                 Padding="8,6,8,6">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -79,11 +80,10 @@
                         <TextBlock x:Name="ThemeButtonLabel" Text="◑ Theme: Dark" />
                     </Button>
 
-                    <Border BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1"
+                    <Border x:Name="HighlightSwatchesBorder" BorderThickness="1"
                             CornerRadius="4" Padding="6,2,6,2">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="Highlight" VerticalAlignment="Center"
-                                       Foreground="{StaticResource ThemeSecondaryBrush}" FontSize="12" />
+                            <TextBlock x:Name="HighlightLabelText" Text="Highlight" VerticalAlignment="Center" FontSize="12" />
                             <Button Tag="hl:Yellow" Click="ToolbarHighlightSwatch_Click"
                                     ToolTipService.ToolTip="Highlight yellow (Ctrl+H)" Width="22" Height="22" Padding="0" />
                             <Button Tag="hl:Green" Click="ToolbarHighlightSwatch_Click"
@@ -143,8 +143,7 @@
         </Border>
 
         <!-- ======================= TAB BAR ======================= -->
-        <Border Grid.Row="1" Background="{StaticResource ThemeSidebarBrush}"
-                BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,0,1"
+        <Border x:Name="TabBarBorder" Grid.Row="1" BorderThickness="0,0,0,1"
                 Padding="6,4,6,4">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -170,9 +169,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Sidebar -->
-            <Border x:Name="SidebarPanel" Grid.Column="0"
-                    Background="{StaticResource ThemeSidebarBrush}"
-                    BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,1,0">
+            <Border x:Name="SidebarPanel" Grid.Column="0" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -224,8 +221,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="SearchStatusText" Grid.Row="0" Margin="8,8,8,4"
-                                   Foreground="{StaticResource ThemeSecondaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SearchStatusText" Grid.Row="0" Margin="8,8,8,4" TextWrapping="Wrap" />
                         <ScrollViewer Grid.Row="1">
                             <StackPanel x:Name="SearchResultsPanel" Padding="4,0,4,8" />
                         </ScrollViewer>
@@ -241,7 +237,7 @@
                 <Border x:Name="WebViewHost" Visibility="Collapsed" />
 
                 <!-- Home / start screen -->
-                <Grid x:Name="HomePanel" Background="{StaticResource ThemeBackgroundBrush}">
+                <Grid x:Name="HomePanel">
                     <ScrollViewer>
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Padding="24" Spacing="10" MaxWidth="560">
@@ -249,20 +245,16 @@
                                    HorizontalAlignment="Center" />
                             <TextBlock Text="Plutonium" FontSize="34" FontWeight="SemiBold"
                                        HorizontalAlignment="Center" />
-                            <TextBlock Text="A calm EPUB reader for Windows — DRM-free books only."
-                                       Foreground="{StaticResource ThemeSecondaryBrush}"
+                            <TextBlock x:Name="HomeSubtitleText" Text="A calm EPUB reader for Windows — DRM-free books only."
                                        HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                             <Button x:Name="OpenBookHomeButton" Click="OpenButton_Click"
                                     HorizontalAlignment="Center" Margin="0,10,0,0"
                                     Padding="20,8,20,8">
                                 <TextBlock Text="Open an EPUB…" FontSize="15" />
                             </Button>
-                            <TextBlock Text="Tip: drag &amp; drop an .epub file anywhere onto this window."
-                                       Foreground="{StaticResource ThemeSecondaryBrush}" FontSize="12"
+                            <TextBlock x:Name="HomeTipText" Text="Tip: drag &amp; drop an .epub file anywhere onto this window." FontSize="12"
                                        HorizontalAlignment="Center" />
-                            <Border x:Name="WebView2WarningPanel" Visibility="Collapsed" Margin="0,6,0,0"
-                                    Background="{StaticResource ThemeSurfaceBrush}"
-                                    BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1"
+                            <Border x:Name="WebView2WarningPanel" Visibility="Collapsed" Margin="0,6,0,0" BorderThickness="1"
                                     CornerRadius="8" Padding="12">
                                 <TextBlock TextWrapping="Wrap" FontSize="13">
                                     ⚠ The Microsoft Edge WebView2 runtime isn't installed on this PC, so book pages can't be displayed. Install the free Evergreen WebView2 Runtime from Microsoft, then restart Plutonium.
@@ -275,15 +267,13 @@
                 </Grid>
 
                 <!-- Cover splash shown when a book is opened -->
-                <Border x:Name="CoverOverlay" Visibility="Collapsed"
-                        Background="{StaticResource ThemeBackgroundBrush}">
+                <Border x:Name="CoverOverlay" Visibility="Collapsed">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Padding="24">
                         <Image x:Name="CoverImageControl" MaxWidth="340" MaxHeight="440"
                                HorizontalAlignment="Center" />
                         <TextBlock x:Name="CoverTitleText" FontSize="22" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                         <TextBlock x:Name="CoverAuthorText"
-                                   Foreground="{StaticResource ThemeSecondaryBrush}"
                                    HorizontalAlignment="Center" />
                         <Button x:Name="ContinueReadingButton" Click="ContinueReadingButton_Click"
                                 HorizontalAlignment="Center" Margin="0,8,0,0" Padding="20,8,20,8">
@@ -294,9 +284,7 @@
 
                 <!-- Floating highlight bar (appears when text is selected) -->
                 <Border x:Name="HighlightBar" Visibility="Collapsed"
-                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,64"
-                        Background="{StaticResource ThemeSurfaceBrush}"
-                        BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,64" BorderThickness="1"
                         CornerRadius="8" Padding="10,6,10,6">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="Highlight:" VerticalAlignment="Center" FontSize="13" />
@@ -318,8 +306,7 @@
         </Grid>
 
         <!-- ======================= STATUS BAR ======================= -->
-        <Border Grid.Row="3" Background="{StaticResource ThemeSurfaceBrush}"
-                BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,1,0,0"
+        <Border x:Name="StatusBarBorder" Grid.Row="3" BorderThickness="0,1,0,0"
                 Padding="10,5,10,5">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -334,8 +321,8 @@
                      inflation hangs/dies on some Windows 10 machines, so the
                      window XAML avoids it entirely. -->
                 <Grid Grid.Column="1" Height="4" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <Border Background="{StaticResource ThemeBorderBrush}" CornerRadius="2" />
-                    <Border Background="{StaticResource ThemeAccentBrush}" CornerRadius="2"
+                    <Border x:Name="ProgressTrackBorder" CornerRadius="2" />
+                    <Border x:Name="ProgressFillBorder" CornerRadius="2"
                             RenderTransformOrigin="0,0">
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="ReadingProgressTransform" ScaleX="0" />
@@ -346,7 +333,6 @@
                            VerticalAlignment="Center" FontSize="12" Margin="0,0,12,0" />
                 <TextBlock x:Name="ChapterStatusText" Grid.Column="3" Text=""
                            VerticalAlignment="Center" FontSize="12"
-                           Foreground="{StaticResource ThemeSecondaryBrush}"
                            TextTrimming="CharacterEllipsis" />
             </Grid>
         </Border>
