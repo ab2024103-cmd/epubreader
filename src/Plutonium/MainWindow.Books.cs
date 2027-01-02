@@ -238,7 +238,7 @@ public sealed partial class MainWindow
         RenderTabBar();
         UpdateStatusBar();
 
-ReaderWebView.Visibility = Visibility.Visible;
+WebViewHost.Visibility = Visibility.Visible;
 
         if (showCover && tab.Book.CoverImage is { Length: > 0 })
         {
@@ -405,7 +405,7 @@ ReaderWebView.Visibility = Visibility.Visible;
         Title = "Plutonium — EPUB Reader";
         CoverOverlay.Visibility = Visibility.Collapsed;
         HighlightBar.Visibility = Visibility.Collapsed;
-        ReaderWebView.Visibility = Visibility.Collapsed;
+        WebViewHost.Visibility = Visibility.Collapsed;
         HomePanel.Visibility = Visibility.Visible;
         RenderTabBar();
         RefreshAllPanels();
@@ -474,14 +474,15 @@ ReaderWebView.Visibility = Visibility.Visible;
                 // Stale chapter files are harmless clutter.
             }
             await EnsureWebViewAsync();
-            if (!_webViewReady || ReaderWebView.CoreWebView2 is null)
+            var core = ReaderWebView?.CoreWebView2;
+            if (!_webViewReady || core is null)
             {
                 return;
             }
-            ReaderWebView.CoreWebView2.SetVirtualHostNameToFolderMapping(
+            core.SetVirtualHostNameToFolderMapping(
                 HtmlRenderer.VirtualHost, tab.CacheDir,
                 CoreWebView2HostResourceAccessKind.Allow);
-            ReaderWebView.CoreWebView2.Navigate(
+            core.Navigate(
                 $"https://{HtmlRenderer.VirtualHost}/{chapterFile}?t={sequence}");
         }
         catch (System.Runtime.InteropServices.COMException ex)
@@ -574,6 +575,15 @@ ReaderWebView.Visibility = Visibility.Visible;
     private async Task InitWebViewAsync()
     {
         CrashLog.Mark("WebView2 init begin");
+        if (ReaderWebView is null)
+        {
+            // Created in code (not XAML) so the home screen never depends
+            // on WebView2 native activation; failures land in the caller's
+            // catch and become a friendly dialog instead of a dead app.
+            ReaderWebView = new Microsoft.UI.Xaml.Controls.WebView2();
+            WebViewHost.Child = ReaderWebView;
+            CrashLog.Mark("WebView2 control created");
+        }
         string userDataFolder = Path.Combine(LocalDataDir, "WebView2");
         Directory.CreateDirectory(userDataFolder);
         var environment = await CoreWebView2Environment.CreateWithOptionsAsync(
@@ -654,7 +664,7 @@ ReaderWebView.Visibility = Visibility.Visible;
         }
         try
         {
-            return await ReaderWebView.ExecuteScriptAsync(script);
+            return ReaderWebView is null ? "" : await ReaderWebView.ExecuteScriptAsync(script);
         }
         catch
         {

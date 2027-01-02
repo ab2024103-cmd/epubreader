@@ -27,7 +27,7 @@
         <!-- ======================= TOOLBAR ======================= -->
         <Border Grid.Row="0" Background="{StaticResource ThemeSurfaceBrush}"
                 BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,0,1"
-                Padding="8,6">
+                Padding="8,6,8,6">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                 <StackPanel Orientation="Horizontal" Spacing="6">
 
@@ -66,7 +66,7 @@
                     </Button>
 
                     <Border BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1"
-                            CornerRadius="4" Padding="6,2">
+                            CornerRadius="4" Padding="6,2,6,2">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <TextBlock Text="Highlight" VerticalAlignment="Center"
                                        Foreground="{StaticResource ThemeSecondaryBrush}" FontSize="12" />
@@ -131,7 +131,7 @@
         <!-- ======================= TAB BAR ======================= -->
         <Border Grid.Row="1" Background="{StaticResource ThemeSidebarBrush}"
                 BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,0,1"
-                Padding="6,4">
+                Padding="6,4,6,4">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -166,11 +166,11 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="2" Padding="6,6,6,2">
-                        <Button x:Name="SegTocButton" Tag="toc" Click="SegmentButton_Click" Content="Contents" FontSize="12" Padding="8,4" />
-                        <Button x:Name="SegBookmarksButton" Tag="bookmarks" Click="SegmentButton_Click" Content="★ Marks" FontSize="12" Padding="8,4" />
-                        <Button x:Name="SegHighlightsButton" Tag="highlights" Click="SegmentButton_Click" Content="Highlights" FontSize="12" Padding="8,4" />
-                        <Button x:Name="SegStatsButton" Tag="stats" Click="SegmentButton_Click" Content="Stats" FontSize="12" Padding="8,4" />
-                        <Button x:Name="SegSearchButton" Tag="search" Click="SegmentButton_Click" Content="Search" FontSize="12" Padding="8,4" />
+                        <Button x:Name="SegTocButton" Tag="toc" Click="SegmentButton_Click" Content="Contents" FontSize="12" Padding="8,4,8,4" />
+                        <Button x:Name="SegBookmarksButton" Tag="bookmarks" Click="SegmentButton_Click" Content="★ Marks" FontSize="12" Padding="8,4,8,4" />
+                        <Button x:Name="SegHighlightsButton" Tag="highlights" Click="SegmentButton_Click" Content="Highlights" FontSize="12" Padding="8,4,8,4" />
+                        <Button x:Name="SegStatsButton" Tag="stats" Click="SegmentButton_Click" Content="Stats" FontSize="12" Padding="8,4,8,4" />
+                        <Button x:Name="SegSearchButton" Tag="search" Click="SegmentButton_Click" Content="Search" FontSize="12" Padding="8,4,8,4" />
                     </StackPanel>
 
                     <!-- TOC -->
@@ -199,7 +199,7 @@
 
                     <!-- Statistics -->
                     <ScrollViewer x:Name="StatsPanel" Grid.Row="1" Visibility="Collapsed">
-                        <StackPanel x:Name="StatsListPanel" Padding="12,8" Spacing="6">
+                        <StackPanel x:Name="StatsListPanel" Padding="12,8,12,8" Spacing="6">
                             <TextBlock x:Name="StatsText" TextWrapping="Wrap" />
                         </StackPanel>
                     </ScrollViewer>
@@ -221,7 +221,10 @@
 
             <!-- Reader -->
             <Grid x:Name="ReaderGrid" Grid.Column="1">
-                <controls:WebView2 x:Name="ReaderWebView" Visibility="Collapsed" />
+                <!-- WebView2 is created in code at first book open (see
+                     InitWebViewAsync) so window/home-screen XAML never
+                     depends on WebView2 native activation succeeding. -->
+                <Border x:Name="WebViewHost" Visibility="Collapsed" />
 
                 <!-- Home / start screen -->
                 <Grid x:Name="HomePanel" Background="{StaticResource ThemeBackgroundBrush}">
@@ -237,7 +240,7 @@
                                        HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                             <Button x:Name="OpenBookHomeButton" Click="OpenButton_Click"
                                     HorizontalAlignment="Center" Margin="0,10,0,0"
-                                    Padding="20,8">
+                                    Padding="20,8,20,8">
                                 <TextBlock Text="Open an EPUB…" FontSize="15" />
                             </Button>
                             <TextBlock Text="Tip: drag &amp; drop an .epub file anywhere onto this window."
@@ -269,7 +272,7 @@
                                    Foreground="{StaticResource ThemeSecondaryBrush}"
                                    HorizontalAlignment="Center" />
                         <Button x:Name="ContinueReadingButton" Click="ContinueReadingButton_Click"
-                                HorizontalAlignment="Center" Margin="0,8,0,0" Padding="20,8">
+                                HorizontalAlignment="Center" Margin="0,8,0,0" Padding="20,8,20,8">
                             <TextBlock Text="Start reading" FontSize="15" />
                         </Button>
                     </StackPanel>
@@ -280,7 +283,7 @@
                         HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,64"
                         Background="{StaticResource ThemeSurfaceBrush}"
                         BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1"
-                        CornerRadius="8" Padding="10,6">
+                        CornerRadius="8" Padding="10,6,10,6">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="Highlight:" VerticalAlignment="Center" FontSize="13" />
                         <Button Tag="hl:Yellow" Click="FloatingHighlightSwatch_Click"
@@ -292,7 +295,7 @@
                         <Button Tag="hl:Pink" Click="FloatingHighlightSwatch_Click"
                                 ToolTipService.ToolTip="Pink" Width="26" Height="26" Padding="0" />
                         <Button Click="HighlightBarClose_Click" ToolTipService.ToolTip="Dismiss"
-                                Padding="8,2">
+                                Padding="8,2,8,2">
                             <TextBlock Text="✕" />
                         </Button>
                     </StackPanel>
@@ -303,7 +306,7 @@
         <!-- ======================= STATUS BAR ======================= -->
         <Border Grid.Row="3" Background="{StaticResource ThemeSurfaceBrush}"
                 BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,1,0,0"
-                Padding="10,5">
+                Padding="10,5,10,5">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />

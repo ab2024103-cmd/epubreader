@@ -149,9 +149,9 @@ public static class CrashLog
         for (System.Exception? current = ex; current is not null; current = current.InnerException)
         {
             sb.AppendLine($"{current.GetType().FullName}: {current.Message}");
-            if (current is COMException com)
+            if (current.HResult != 0)
             {
-                sb.AppendLine($"  HRESULT: 0x{com.HResult:X8}");
+                sb.AppendLine($"  HRESULT: 0x{current.HResult:X8}");
             }
             if (current.StackTrace is not null)
             {

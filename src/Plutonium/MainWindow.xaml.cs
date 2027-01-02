@@ -32,6 +32,10 @@ public sealed partial class MainWindow : Window
     private BookTab? _activeTab;
 
     private bool _webViewReady;
+
+    // Created lazily in code the first time a book is opened (not in XAML),
+    // so window/home-screen inflation never depends on WebView2 loading.
+    private Microsoft.UI.Xaml.Controls.WebView2? ReaderWebView;
     private bool _isWindowActive = true;
     private string? _initialFile;
     private int _navSequence;
