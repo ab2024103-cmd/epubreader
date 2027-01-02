@@ -443,7 +443,7 @@ public sealed partial class MainWindow
             PageText.Text = "No book open";
             PercentText.Text = "";
             ChapterStatusText.Text = "";
-            ReadingProgressBar.Value = 0;
+            ReadingProgressTransform.ScaleX = 0;
             BookmarkButtonLabel.Text = "☆ Bookmark";
             BookmarkButtonLabel.Foreground = ThemeBrush("ThemeTextBrush");
             return;
@@ -451,7 +451,7 @@ public sealed partial class MainWindow
 
         PageText.Text = $"Page {tab.CurrentPage} of {Math.Max(1, tab.TotalPages)}";
         PercentText.Text = $"{tab.ScrollFraction * 100:0}%";
-        ReadingProgressBar.Value = tab.ScrollFraction * 100;
+        ReadingProgressTransform.ScaleX = Math.Clamp(tab.ScrollFraction, 0, 1);
         var chapter = tab.ChapterIndex >= 0 && tab.ChapterIndex < tab.Book.Chapters.Count
             ? tab.Book.Chapters[tab.ChapterIndex]
             : null;

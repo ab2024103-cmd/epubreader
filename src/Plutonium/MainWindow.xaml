@@ -330,8 +330,18 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="PageText" Grid.Column="0" Text="No book open"
                            VerticalAlignment="Center" FontSize="12" Margin="0,0,12,0" />
-                <ProgressBar x:Name="ReadingProgressBar" Grid.Column="1" Minimum="0" Maximum="100"
-                             Value="0" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <!-- Reading progress: plain Border bar. A real ProgressBar's
+                     inflation hangs/dies on some Windows 10 machines, so the
+                     window XAML avoids it entirely. -->
+                <Grid Grid.Column="1" Height="4" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Background="{StaticResource ThemeBorderBrush}" CornerRadius="2" />
+                    <Border Background="{StaticResource ThemeAccentBrush}" CornerRadius="2"
+                            RenderTransformOrigin="0,0">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="ReadingProgressTransform" ScaleX="0" />
+                        </Border.RenderTransform>
+                    </Border>
+                </Grid>
                 <TextBlock x:Name="PercentText" Grid.Column="2" Text=""
                            VerticalAlignment="Center" FontSize="12" Margin="0,0,12,0" />
                 <TextBlock x:Name="ChapterStatusText" Grid.Column="3" Text=""
