@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
+      <ResourceDictionary>
         <!-- Framework default styles / theme resources for all controls. -->
         <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
 
@@ -18,5 +19,6 @@
         <SolidColorBrush x:Key="ThemeSecondaryBrush" Color="#909090" />
         <SolidColorBrush x:Key="ThemeAccentBrush" Color="#60A5FA" />
         <SolidColorBrush x:Key="ThemeBorderBrush" Color="#55909090" />
+      </ResourceDictionary>
     </Application.Resources>
 </Application>

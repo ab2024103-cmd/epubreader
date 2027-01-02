@@ -17,6 +17,7 @@
              ApplyTheme). Defined here, in ancestor scope of every consumer,
              so Window inflation never depends on Application-scope lookup. -->
         <Grid.Resources>
+            <ResourceDictionary>
             <SolidColorBrush x:Key="ThemeBackgroundBrush" Color="#121212" />
             <SolidColorBrush x:Key="ThemeSurfaceBrush" Color="#1E1E2E" />
             <SolidColorBrush x:Key="ThemeSidebarBrush" Color="#1A1A24" />
@@ -24,6 +25,7 @@
             <SolidColorBrush x:Key="ThemeSecondaryBrush" Color="#909090" />
             <SolidColorBrush x:Key="ThemeAccentBrush" Color="#60A5FA" />
             <SolidColorBrush x:Key="ThemeBorderBrush" Color="#55909090" />
+            </ResourceDictionary>
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
